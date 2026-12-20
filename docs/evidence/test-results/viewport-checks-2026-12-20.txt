@@ -1,0 +1,10 @@
+Recorded: 2026-12-20
+Tool: Integrated Playwright browser
+Viewport requested: 390 x 844 CSS pixels
+
+Measured body scrollWidth/clientWidth after rendering the actual temporary-fixture application:
+- Orders: 375 / 375 (vertical scrollbar uses the remaining viewport width)
+- Preferences: 375 / 375
+- Customer detail: 390 / 390
+
+Result: no horizontal overflow on the checked pages. Full-page screenshots are saved in docs/evidence/screenshots/ with final-demo-* names. These screenshots use a temporary fixture database, not production records.

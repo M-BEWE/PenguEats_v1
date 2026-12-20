@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+
+{% block title %}Inventory - PenguEats{% endblock %}
+
+{% block content %}
+<section class="page">
+    <div class="page-header">
+        <div>
+            <p class="page-kicker">Inventory</p>
+            <h1>Inventory</h1>
+            <p>Monitor fish stock, delivery batches and freshness.</p>
+        </div>
+    </div>
+
+    {% if error %}
+    <div class="alert-error" role="alert">{{ error }}</div>
+    {% endif %}
+
+    <div class="inventory-metrics">
+        <article class="metric-card"><span class="metric-label">Available stock</span><strong>{{ summary.available_stock_display }}</strong><small>Usable quantity across active fish</small></article>
+        <article class="metric-card"><span class="metric-label">Fish types</span><strong>{{ summary.fish_type_count }}</strong><small>Active catalogue entries</small></article>
+        <article class="metric-card metric-warning"><span class="metric-label">Low stock</span><strong>{{ summary.low_stock_count }}</strong><small>At or below configured thresholds</small></article>
+        <article class="metric-card metric-warning"><span class="metric-label">Near expiry</span><strong>{{ summary.near_expiry_display }}</strong><small>Usable quantity expiring within 2 days</small></article>
+        <article class="metric-card metric-danger"><span class="metric-label">Expired stock</span><strong>{{ summary.expired_display }}</strong><small>Not available for use</small></article>
+    </div>
+
+    <section class="panel inventory-alert-panel">
+        <div class="panel-header"><div><p class="panel-kicker">Action required</p><h2>Stock alerts</h2></div></div>
+        <div class="inventory-alert-grid">
+            <section class="alert-group">
+                <h3>Low stock</h3>
+                {% for item in summary.low_stock_alerts %}
+                <p><strong>{{ item.name }}</strong><span>{{ item.quantity }} {{ item.unit }} available; threshold {{ item.threshold }}</span></p>
+                {% else %}<p class="muted-alert">No fish are at their low-stock threshold.</p>{% endfor %}
+            </section>
+            <section class="alert-group">
+                <h3>Near expiry</h3>
+                {% for batch in alert_batches if batch.freshness == 'near_expiry' %}
+                <p><strong>{{ batch.fish_name }}</strong><span>{{ batch.quantity_remaining }} {{ batch.unit }}; expires {{ batch.expires_at }}</span></p>
+                {% else %}<p class="muted-alert">No stock expires within the next 2 days.</p>{% endfor %}
+            </section>
+            <section class="alert-group">
+                <h3>Expired</h3>
+                {% for batch in alert_batches if batch.freshness == 'expired' %}
+                <p><strong>{{ batch.fish_name }}</strong><span>{{ batch.quantity_remaining }} {{ batch.unit }}; expired {{ batch.expires_at }}</span></p>
+                {% else %}<p class="muted-alert">No expired stock is recorded.</p>{% endfor %}
+            </section>
+        </div>
+    </section>
+
+    <div class="inventory-layout">
+        <section class="panel inventory-form">
+            <div class="panel-header">
+                <div>
+                    <p class="panel-kicker">Catalogue</p>
+                    <h2>Add fish</h2>
+                </div>
+            </div>
+            <form method="post" action="{{ url_for('inventory.add_fish') }}" class="form-grid">
+                <div class="form-field">
+                    <label for="fish-name">Fish name</label>
+                    <input id="fish-name" name="name" required maxlength="100" placeholder="e.g. Bream">
+                </div>
+                <div class="form-field">
+                    <label for="fish-description">Description</label>
+                    <textarea id="fish-description" name="description" maxlength="500" placeholder="Optional description"></textarea>
+                </div>
+                <div class="form-field">
+                    <label for="fish-unit">Unit of measurement</label>
+                    <input id="fish-unit" name="default_unit" required maxlength="30" placeholder="e.g. kg">
+                </div>
+                <div class="form-field">
+                    <label for="fish-threshold">Low-stock warning threshold</label>
+                    <input id="fish-threshold" name="low_stock_threshold" type="number" min="0" step="1" value="0" required>
+                    <small>Enter the quantity at or below which this fish should be flagged.</small>
+                </div>
+                <div class="form-actions">
+                    <button class="button button-primary" type="submit">Add fish</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="panel inventory-results">
+            <div class="panel-header">
+                <div>
+                    <p class="panel-kicker">Catalogue</p>
+                    <h2>Fish types</h2>
+                </div>
+            </div>
+            <form method="get" action="{{ url_for('inventory.inventory') }}" class="search-bar">
+                <div class="search-field">
+                    <input name="q" value="{{ search_text }}" placeholder="Search fish name or description" aria-label="Search fish">
+                </div>
+                <button class="button button-secondary" type="submit">Search</button>
+            </form>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Description</th>
+                            <th>Unit</th>
+                            <th>Low-stock at</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for fish in fish_rows %}
+                        <tr>
+                            <td>{{ fish.name }}</td>
+                            <td>{{ fish.description or "-" }}</td>
+                            <td>{{ fish.default_unit }}</td>
+                            <td>{{ fish.low_stock_threshold }}</td>
+                            <td>
+                                {% if fish.active %}
+                                <span class="status-active">Active</span>
+                                {% else %}
+                                <span class="status-inactive">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a class="action-link" href="{{ url_for('inventory.edit_fish', fish_id=fish.id) }}">Edit</a>
+                                {% if fish.active %}
+                                <form class="inline-form" method="post" action="{{ url_for('inventory.deactivate_fish_route', fish_id=fish.id) }}">
+                                    <button class="action-button" type="submit" onclick="return confirm('Deactivate this fish type?');">Deactivate</button>
+                                </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6">
+                                <div class="table-empty">No fish types found.</div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <div class="inventory-secondary-grid">
+        <section class="panel inventory-form">
+            <div class="panel-header">
+                <div><p class="panel-kicker">Stock intake</p><h2>Record delivery</h2></div>
+            </div>
+            <form method="post" action="{{ url_for('inventory.add_delivery') }}" class="form-grid">
+                <div class="form-field">
+                    <label for="delivery-fish">Fish type</label>
+                    <select id="delivery-fish" name="fish_id" required>
+                        <option value="">Select fish</option>
+                        {% for fish in fish_rows if fish.active %}
+                        <option value="{{ fish.id }}">{{ fish.name }} ({{ fish.default_unit }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-grid-two">
+                    <div class="form-field"><label for="delivery-quantity">Quantity received</label><input id="delivery-quantity" name="quantity" type="number" min="1" step="1" required></div>
+                    <div class="form-field"><label for="delivery-unit">Batch unit</label><input id="delivery-unit" name="unit" placeholder="Use fish default if blank" maxlength="30"></div>
+                </div>
+                <div class="form-grid-two">
+                    <div class="form-field"><label for="delivery-cost">Cost per unit (ngwee)</label><input id="delivery-cost" name="unit_cost_minor" type="number" min="0" step="1" required></div>
+                    <div class="form-field"><label for="delivery-supplier">Supplier</label><input id="delivery-supplier" name="supplier_name" maxlength="120" placeholder="Optional"></div>
+                </div>
+                <div class="form-grid-two">
+                    <div class="form-field"><label for="received-date">Received date</label><input id="received-date" name="received_at" type="date" required></div>
+                    <div class="form-field"><label for="expiry-date">Expiry date</label><input id="expiry-date" name="expires_at" type="date"></div>
+                </div>
+                <div class="form-actions"><button class="button button-primary" type="submit">Save delivery</button></div>
+            </form>
+        </section>
+
+        <section class="panel inventory-results">
+            <div class="panel-header">
+                <div><p class="panel-kicker">Stock control</p><h2>Batch history</h2></div>
+            </div>
+            <form method="get" action="{{ url_for('inventory.inventory') }}" class="inventory-filters">
+                <label class="search-field"><span class="visually-hidden">Search fish or supplier</span><input name="q" value="{{ search_text }}" placeholder="Search fish or supplier"></label>
+                <label><span class="visually-hidden">Filter by fish</span>
+                    <select name="fish_id"><option value="">All fish</option>
+                        {% for fish in fish_rows %}<option value="{{ fish.id }}" {% if selected_fish_id == fish.id %}selected{% endif %}>{{ fish.name }}</option>{% endfor %}
+                    </select>
+                </label>
+                <label><span class="visually-hidden">Filter by stock status</span>
+                    <select name="status">
+                        {% for value, label in [('all', 'All statuses'), ('fresh', 'Fresh'), ('near_expiry', 'Near expiry'), ('expired', 'Expired'), ('no_expiry', 'No expiry date'), ('depleted', 'Depleted')] %}
+                        <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <button class="button button-secondary" type="submit">Apply</button>
+            </form>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Fish</th><th>Remaining</th><th>Cost / unit</th><th>Received</th><th>Expires</th><th>Supplier</th><th>Status</th></tr></thead>
+                    <tbody>
+                        {% for batch in batches %}
+                        <tr>
+                            <td>{{ batch.fish_name }}</td><td>{{ batch.quantity_remaining }} {{ batch.unit }}</td>
+                            <td>{{ batch.unit_cost_minor }} ngwee</td><td>{{ batch.received_at }}</td>
+                            <td>{{ batch.expires_at or "-" }}</td><td>{{ batch.supplier_name or "-" }}</td>
+                            <td><span class="stock-status stock-{{ batch.freshness }}">{{ batch.freshness.replace('_', ' ') }}</span></td>
+                        </tr>
+                        {% else %}<tr><td colspan="7"><div class="table-empty">No stock batches match these filters.</div></td></tr>{% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</section>
+{% endblock %}

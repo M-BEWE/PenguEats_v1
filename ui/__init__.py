@@ -1,0 +1,1 @@
+"""PenguEats CustomTkinter user interface."""

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Finance - PenguEats{% endblock %}
+
+{% block content %}
+<section class="page">
+    <div class="page-header">
+        <div><p class="page-kicker">Finance workspace</p><h1>Finance</h1><p>Revenue is recognized only for completed, paid orders.</p></div>
+        <form method="get" class="period-filter">
+            <label for="finance-period">Reporting period</label>
+            <select id="finance-period" name="period">
+                <option value="today" {% if summary.period == 'today' %}selected{% endif %}>Today</option>
+                <option value="month" {% if summary.period == 'month' %}selected{% endif %}>This month</option>
+                <option value="all" {% if summary.period == 'all' %}selected{% endif %}>All time</option>
+            </select>
+            <button class="button button-secondary" type="submit">Apply</button>
+        </form>
+    </div>
+
+    <div class="finance-metric-grid">
+        <article class="metric-card metric-success"><span class="metric-label">Recognized revenue</span><strong>{{ summary.revenue_minor|zmw }}</strong><small>{{ summary.paid_order_count }} completed and paid order(s)</small></article>
+        <article class="metric-card"><span class="metric-label">Ingredient COGS</span><strong>{{ summary.cogs_minor|zmw }}</strong><small>Actual cost from consumed batches</small></article>
+        <article class="metric-card"><span class="metric-label">Operating expenses</span><strong>{{ summary.expenses_minor|zmw }}</strong><small>Expenses recorded for the period</small></article>
+        <article class="metric-card {% if summary.net_profit_minor < 0 %}metric-danger{% else %}metric-success{% endif %}"><span class="metric-label">Net profit</span><strong>{{ summary.net_profit_minor|zmw }}</strong><small>Gross profit less expenses</small></article>
+    </div>
+
+    <section class="panel finance-detail-panel">
+        <div class="panel-header"><div><p class="panel-kicker">Reconciliation</p><h2>Profit calculation</h2></div></div>
+        <dl class="finance-reconciliation">
+            <div><dt>Recognized revenue</dt><dd>{{ summary.revenue_minor|zmw }}</dd></div>
+            <div><dt>Less: cost of goods sold</dt><dd>{{ summary.cogs_minor|zmw }}</dd></div>
+            <div class="finance-total"><dt>Gross profit</dt><dd>{{ summary.gross_profit_minor|zmw }}</dd></div>
+            <div><dt>Less: operating expenses</dt><dd>{{ summary.expenses_minor|zmw }}</dd></div>
+            <div class="finance-total"><dt>Net profit</dt><dd>{{ summary.net_profit_minor|zmw }}</dd></div>
+        </dl>
+        <p class="finance-note">Unpaid or cancelled orders are excluded from revenue and COGS. All monetary values are stored as integer ngwee.</p>
+    </section>
+</section>
+{% endblock %}

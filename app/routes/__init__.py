@@ -1,0 +1,1 @@
+"""PenguEats Flask route blueprints."""

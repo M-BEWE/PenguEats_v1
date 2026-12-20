@@ -1,0 +1,15 @@
+Recorded: 2026-12-20T16:00:55+02:00
+database= /home/silvanus/PenguEats_v1/data/pengueats.db
+backup= /home/silvanus/PenguEats_v1/data/backups/pengueats-20261220-160055-643877.db
+source_sha256= 160db742b7b32d159ed3bacec1879c8b6271f5eaf72ce6e0850b6de003e63a0c
+backup_sha256= 160db742b7b32d159ed3bacec1879c8b6271f5eaf72ce6e0850b6de003e63a0c
+byte_match= True
+customers_rows= 0
+recipes_rows= 0
+orders_rows= 0
+order_items_rows= 0
+order_item_consumption_rows= 0
+fish_rows= 0
+inventory_batches_rows= 0
+stock_movements_rows= 0
+integrity= ok

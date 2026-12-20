@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Edit customer - PenguEats{% endblock %}
+
+{% block content %}
+<section class="page">
+    <div class="page-header"><div><p class="page-kicker">Customers</p><h1>Edit customer</h1><p>Update details while preserving the order history.</p></div></div>
+    {% if error %}<div class="alert-error" role="alert">{{ error }}</div>{% endif %}
+    <section class="panel operations-form narrow-panel">
+        <div class="panel-header"><div><p class="panel-kicker">Customer record</p><h2>{{ customer.name }}</h2></div></div>
+        <form method="post" class="form-grid">
+            <div class="form-field"><label for="customer-name">Customer name</label><input id="customer-name" name="name" required maxlength="100" value="{{ customer.name }}"></div>
+            <div class="form-field"><label for="customer-contact">Contact or relevant details</label><textarea id="customer-contact" name="contact" maxlength="200">{{ customer.contact or '' }}</textarea></div>
+            <div class="form-actions"><a class="button button-secondary" href="{{ url_for('customers.customer_detail', customer_id=customer.id) }}">Cancel</a><button class="button button-primary" type="submit">Save changes</button></div>
+        </form>
+    </section>
+</section>
+{% endblock %}

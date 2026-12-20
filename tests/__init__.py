@@ -1,0 +1,1 @@
+"""PenguEats automated tests."""

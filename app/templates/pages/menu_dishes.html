@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Menu dishes - PenguEats{% endblock %}
+
+{% block content %}
+<section class="page">
+    <div class="page-header"><div><p class="page-kicker">Order setup</p><h1>Menu dishes</h1><p>Define fish-based dishes that can be added to customer orders.</p></div><a class="button button-secondary" href="{{ url_for('orders.orders') }}">Back to orders</a></div>
+    {% if error %}<div class="alert-error" role="alert">{{ error }}</div>{% endif %}
+    <div class="operations-layout">
+        <section class="panel operations-form">
+            <div class="panel-header"><div><p class="panel-kicker">Menu setup</p><h2>Add dish</h2></div></div>
+            {% if fish_types %}
+            <form method="post" class="form-grid">
+                <div class="form-field"><label for="dish-name">Dish name</label><input id="dish-name" name="name" required maxlength="100" placeholder="e.g. Grilled river bream"></div>
+                <div class="form-field"><label for="dish-description">Description</label><textarea id="dish-description" name="description" maxlength="500" placeholder="Optional description"></textarea></div>
+                <div class="form-field"><label for="dish-price">Selling price (ngwee)</label><input id="dish-price" name="selling_price_minor" type="number" min="0" step="1" required></div>
+                <div class="form-field"><label>Fish ingredients and quantities per dish</label></div>
+                <div id="ingredient-rows" class="ingredient-rows">
+                    <div class="ingredient-row"><select name="fish_id" required aria-label="Fish ingredient"><option value="">Select fish</option>{% for fish in fish_types %}<option value="{{ fish.id }}">{{ fish.name }} ({{ fish.default_unit }})</option>{% endfor %}</select><input name="ingredient_quantity" type="number" min="1" step="1" value="1" required aria-label="Required quantity"><button class="icon-action remove-ingredient" type="button" aria-label="Remove ingredient">&times;</button></div>
+                </div>
+                <button class="button button-secondary add-row-button" id="add-ingredient" type="button">+ Add fish ingredient</button>
+                <template id="ingredient-template"><div class="ingredient-row"><select name="fish_id" required aria-label="Fish ingredient"><option value="">Select fish</option>{% for fish in fish_types %}<option value="{{ fish.id }}">{{ fish.name }} ({{ fish.default_unit }})</option>{% endfor %}</select><input name="ingredient_quantity" type="number" min="1" step="1" value="1" required aria-label="Required quantity"><button class="icon-action remove-ingredient" type="button" aria-label="Remove ingredient">&times;</button></div></template>
+                <div class="form-actions"><button class="button button-primary" type="submit">Save dish</button></div>
+            </form>
+            {% else %}<div class="inline-empty">Register an active fish type before defining dishes. <a href="{{ url_for('inventory.inventory') }}">Open inventory</a></div>{% endif %}
+        </section>
+        <section class="panel operations-table-panel">
+            <div class="panel-header"><div><p class="panel-kicker">Available menu</p><h2>Fish-based dishes</h2></div><span class="count-label">{{ dishes|length }} listed</span></div>
+            <div class="table-wrap"><table><thead><tr><th>Dish</th><th>Ingredients</th><th>Selling price</th></tr></thead><tbody>
+                {% for dish in dishes %}<tr><td><strong>{{ dish.name }}</strong><br><span class="cell-subtext">{{ dish.description or '' }}</span></td><td>{{ dish.ingredients or 'No ingredients' }}</td><td>{{ dish.selling_price_minor|zmw }}</td></tr>
+                {% else %}<tr><td colspan="3"><div class="table-empty">No dishes configured yet.</div></td></tr>{% endfor %}
+            </tbody></table></div>
+        </section>
+    </div>
+</section>
+{% endblock %}

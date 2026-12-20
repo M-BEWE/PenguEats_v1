@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}PenguEats{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="brand">
+                <div class="brand-mark" aria-hidden="true">P</div>
+                <div>
+                    <strong>PenguEats</strong>
+                    <span>Arctic Restaurant Manager</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav" aria-label="Primary navigation">
+                {% set nav_items = [
+                    ('Dashboard', '/', 'dashboard'),
+                    ('Inventory', '/inventory', 'inventory'),
+                    ('Customers', '/customers', 'customers'),
+                    ('Orders', '/orders', 'orders'),
+                    ('Finance', '/finance', 'finance'),
+                    ('Recipes', '/recipes', 'recipes'),
+                    ('Preferences', '/preferences', 'preferences'),
+                    ('Reports', '/reports', 'reports')
+                ] %}
+                {% for label, href, icon in nav_items %}
+                <a class="nav-link {% if active_page == label %}active{% endif %}" href="{{ href }}" {% if active_page == label %}aria-current="page"{% endif %}>
+                    <span class="nav-icon" aria-hidden="true">{{ icon[0] | upper }}</span>
+                    <span>{{ label }}</span>
+                </a>
+                {% endfor %}
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="mobile-header">
+                <button class="menu-button" id="menu-button" type="button" aria-expanded="false" aria-controls="sidebar">
+                    <span aria-hidden="true">Menu</span>
+                </button>
+                <strong>PenguEats</strong>
+            </header>
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>

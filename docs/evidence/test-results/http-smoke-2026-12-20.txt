@@ -1,0 +1,14 @@
+Recorded: 2026-12-20T16:19:36+02:00
+Server: http://127.0.0.1:5000
+GET / 200
+GET /inventory 200
+GET /customers 200
+GET /orders 200
+GET /orders/dishes 200
+GET /preferences 200
+GET /finance 200
+GET /reports 200
+POST /customers invalid-name 200
+customer_validation_message=present
+POST /orders invalid-input 200
+order_validation_message=present

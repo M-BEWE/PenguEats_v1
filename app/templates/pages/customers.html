@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Customers - PenguEats{% endblock %}
+
+{% block content %}
+<section class="page">
+    <div class="page-header">
+        <div><p class="page-kicker">Guests</p><h1>Customers</h1><p>Keep customer details and view their completed order history.</p></div>
+    </div>
+    {% if error %}<div class="alert-error" role="alert">{{ error }}</div>{% endif %}
+    <div class="operations-layout">
+        <section class="panel operations-form">
+            <div class="panel-header"><div><p class="panel-kicker">Customer record</p><h2>Add customer</h2></div></div>
+            <form method="post" action="{{ url_for('customers.add_customer') }}" class="form-grid">
+                <div class="form-field"><label for="customer-name">Customer name</label><input id="customer-name" name="name" required maxlength="100" placeholder="e.g. Nala the Seal"></div>
+                <div class="form-field"><label for="customer-contact">Contact or relevant details</label><textarea id="customer-contact" name="contact" maxlength="200" placeholder="Optional contact details"></textarea></div>
+                <div class="form-actions"><button class="button button-primary" type="submit">Save customer</button></div>
+            </form>
+        </section>
+        <section class="panel operations-table-panel">
+            <div class="panel-header"><div><p class="panel-kicker">Customer records</p><h2>Directory</h2></div><span class="count-label">{{ customers|length }} shown</span></div>
+            <form method="get" class="search-bar">
+                <div class="search-field"><input name="q" value="{{ search_text }}" placeholder="Search name or details" aria-label="Search customers"></div>
+                <button class="button button-secondary" type="submit">Search</button>
+            </form>
+            <div class="table-wrap"><table>
+                <thead><tr><th>Customer</th><th>Details</th><th>Orders</th><th>Last completed order</th><th>Actions</th></tr></thead>
+                <tbody>
+                    {% for customer in customers %}
+                    <tr>
+                        <td><strong>{{ customer.name }}</strong></td><td>{{ customer.contact or "-" }}</td>
+                        <td>{{ customer.order_count }}</td><td>{{ customer.last_completed_at|localdatetime }}</td>
+                        <td><a class="action-link" href="{{ url_for('customers.customer_detail', customer_id=customer.id) }}">History</a> <a class="action-link" href="{{ url_for('customers.edit_customer', customer_id=customer.id) }}">Edit</a></td>
+                    </tr>
+                    {% else %}<tr><td colspan="5"><div class="table-empty">No customers found. Add a customer to get started.</div></td></tr>{% endfor %}
+                </tbody>
+            </table></div>
+        </section>
+    </div>
+</section>
+{% endblock %}

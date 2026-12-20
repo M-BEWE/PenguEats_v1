@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - PenguEats{% endblock %}
+
+{% block content %}
+<section class="page dashboard-page">
+    <div class="page-header">
+        <div>
+            <p class="page-kicker">Overview</p>
+            <h1>Good morning, Pingu!</h1>
+            <p>Here is your restaurant overview for today.</p>
+        </div>
+        <a class="button button-primary" href="{{ url_for('orders.orders') }}">Create order</a>
+    </div>
+
+    <div class="metric-grid" aria-label="Dashboard metrics">
+        <article class="metric-card">
+            <span class="metric-label">Today's sales</span>
+            <strong>{{ summary.finance.revenue_minor|zmw }}</strong>
+            <small>{% if summary.finance.paid_order_count %}{{ summary.finance.paid_order_count }} completed and paid order(s){% else %}No live sales{% endif %}</small>
+        </article>
+        <article class="metric-card">
+            <span class="metric-label">Completed orders</span>
+            <strong>{{ summary.completed_order_count }}</strong>
+            <small>{% if summary.completed_order_count %}Completed today{% else %}No completed orders{% endif %}</small>
+        </article>
+        <article class="metric-card metric-warning">
+            <span class="metric-label">Low stock alerts</span>
+            <strong>{{ summary.inventory.low_stock_count }}</strong>
+            <small>{% if summary.inventory.low_stock_count %}Fish at threshold{% else %}No low-stock warnings{% endif %}</small>
+        </article>
+        <article class="metric-card metric-success">
+            <span class="metric-label">Net profit</span>
+            <strong>{{ summary.finance.net_profit_minor|zmw }}</strong>
+            <small>{% if summary.finance.paid_order_count %}Today after costs and expenses{% else %}No finance data{% endif %}</small>
+        </article>
+    </div>
+
+    <div class="dashboard-grid">
+        <section class="panel sales-panel">
+            <div class="panel-header">
+                <div>
+                    <p class="panel-kicker">Performance</p>
+                    <h2>Sales overview</h2>
+                </div>
+            </div>
+            {% if summary.finance.paid_order_count == 0 %}
+            <div class="empty-state">
+                <div class="empty-icon" aria-hidden="true">Chart</div>
+                <h3>No sales to display</h3>
+                <p>Sales data will appear after completed paid orders are recorded.</p>
+            </div>
+            {% else %}
+            <div class="dashboard-sales-summary"><strong>{{ summary.finance.revenue_minor|zmw }}</strong><span>Recognized today from completed, paid orders</span></div>
+            {% endif %}
+        </section>
+
+        <section class="panel alerts-panel">
+            <div class="panel-header">
+                <div>
+                    <p class="panel-kicker">Attention</p>
+                    <h2>Inventory alerts</h2>
+                </div>
+            </div>
+            <div class="status-stack">
+                <div class="status-badge status-warning">Near expiry: {{ summary.inventory.near_expiry_display }}</div>
+                <div class="status-badge status-neutral">Expired: {{ summary.inventory.expired_display }}</div>
+                {% if summary.inventory.low_stock_alerts %}
+                    {% for item in summary.inventory.low_stock_alerts[:3] %}<div class="status-badge status-neutral">Low stock: {{ item.name }} ({{ item.quantity }} {{ item.unit }})</div>{% endfor %}
+                {% else %}<div class="status-badge status-neutral">No fish at low-stock threshold</div>{% endif %}
+            </div>
+        </section>
+    </div>
+
+    <section class="panel recent-orders">
+        <div class="panel-header">
+            <div>
+                <p class="panel-kicker">Orders</p>
+                <h2>Recent orders</h2>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Order</th>
+                        <th>Customer</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in summary.recent_orders %}
+                    <tr><td>#{{ order.id }}</td><td>{{ order.customer_name }}</td><td>{{ order.total_minor|zmw }}</td><td><span class="status-pill status-{{ 'pending' if order.status == 'draft' else order.status }}">{{ 'Pending' if order.status == 'draft' else order.status|title }}</span> <span class="status-pill {{ 'status-paid' if order.is_paid else 'status-unpaid' }}">{{ 'Paid' if order.is_paid else 'Unpaid' }}</span></td></tr>
+                    {% else %}<tr><td colspan="4"><div class="table-empty">No orders yet - completed orders will appear here.</div></td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</section>
+{% endblock %}

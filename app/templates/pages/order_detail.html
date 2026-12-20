@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Order #{{ order.id }} - PenguEats{% endblock %}
+
+{% block content %}
+<section class="page">
+    <div class="page-header"><div><p class="page-kicker">Order details</p><h1>Order #{{ order.id }}</h1><p><a href="{{ url_for('customers.customer_detail', customer_id=order.customer_id) }}">{{ order.customer_name }}</a> · {{ order.created_at|localdatetime }}</p></div><a class="button button-secondary" href="{{ url_for('orders.orders') }}">Back to orders</a></div>
+    {% if request.args.get('error') %}<div class="alert-error" role="alert">{{ request.args.get('error') }}</div>{% endif %}
+    <div class="order-summary-grid">
+        <article class="metric-card"><span class="metric-label">Order total</span><strong>{{ order.total_minor|zmw }}</strong><small>Subtotal {{ order.subtotal_minor|zmw }}</small></article>
+        <article class="metric-card"><span class="metric-label">Order status</span><strong class="summary-status">{{ 'Pending' if order.status == 'draft' else order.status|title }}</strong><small>{{ order.completed_at|localdatetime if order.completed_at else 'Not completed' }}</small></article>
+        <article class="metric-card"><span class="metric-label">Payment</span><strong class="summary-status">{{ 'Paid' if order.is_paid else 'Unpaid' }}</strong><small>{{ order.paid_at|localdatetime if order.paid_at else 'Payment not recorded' }}</small></article>
+        <article class="metric-card"><span class="metric-label">Ingredient cost</span><strong>{{ order.total_cogs_minor|zmw }}</strong><small>Recorded from consumed batches</small></article>
+    </div>
+    <section class="panel operations-table-panel">
+        <div class="panel-header"><div><p class="panel-kicker">Line items</p><h2>Order contents</h2></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Dish</th><th>Quantity</th><th>Unit price</th><th>Line total</th><th>Ingredient cost</th></tr></thead><tbody>
+            {% for item in order['items'] %}<tr><td>{{ item.dish_name }}</td><td>{{ item.quantity }}</td><td>{{ item.unit_price_minor|zmw }}</td><td>{{ item.line_total_minor|zmw }}</td><td>{{ item.cogs_minor|zmw }}</td></tr>
+            {% else %}<tr><td colspan="5"><div class="table-empty">This order has no items.</div></td></tr>{% endfor %}
+        </tbody></table></div>
+        <div class="order-actions">
+            {% if order.status == 'draft' %}
+            <form method="post" action="{{ url_for('orders.complete_order_route', order_id=order.id) }}"><button class="button button-primary" type="submit">Complete and deduct stock</button></form>
+            <form method="post" action="{{ url_for('orders.cancel_order_route', order_id=order.id) }}"><button class="button button-danger" type="submit" onclick="return confirm('Cancel this pending order?');">Cancel order</button></form>
+            {% elif order.status == 'completed' and not order.is_paid %}
+            <form method="post" action="{{ url_for('orders.mark_order_paid_route', order_id=order.id) }}"><button class="button button-primary" type="submit">Mark as paid</button></form>
+            {% endif %}
+        </div>
+    </section>
+</section>
+{% endblock %}

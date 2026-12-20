@@ -1,0 +1,26 @@
+{
+  "name": "PenguEats Arctic Modern",
+  "colors": {
+    "navy": "#142B45",
+    "arctic_blue": "#DCEFF7",
+    "ice_blue": "#75B9D5",
+    "snow_white": "#F8FBFD",
+    "warm_orange": "#F29B38",
+    "success": "#2E8B70",
+    "warning": "#D99A2B",
+    "error": "#C94C4C"
+  },
+  "typography": {
+    "family": "Ubuntu-compatible sans-serif",
+    "page_title_px": 26,
+    "section_title_px": 18,
+    "body_px": 13
+  },
+  "principles": [
+    "professional desktop software",
+    "clear hierarchy",
+    "high contrast",
+    "consistent spacing",
+    "subtle penguin branding"
+  ]
+}

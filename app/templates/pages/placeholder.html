@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} - PenguEats{% endblock %}
+
+{% block content %}
+<section class="page">
+    <div class="page-header">
+        <div>
+            <p class="page-kicker">Workspace</p>
+            <h1>{{ page_title }}</h1>
+            <p>This module is ready for its business workflow.</p>
+        </div>
+    </div>
+
+    <section class="panel placeholder-panel">
+        <div class="empty-state">
+            <div class="empty-icon" aria-hidden="true">{{ page_title[0] }}</div>
+            <h2>{{ page_title }} workspace</h2>
+            <p>No live records are shown in this milestone.</p>
+        </div>
+    </section>
+</section>
+{% endblock %}

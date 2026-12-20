@@ -1,0 +1,60 @@
+Recorded: 2026-12-20T16:00:22+02:00
+Command: .venv/bin/python -m unittest discover -s tests -v
+test_database_initialises_expected_tables (test_database.DatabaseFoundationTests.test_database_initialises_expected_tables) ... ok
+test_foreign_keys_are_enforced (test_database.DatabaseFoundationTests.test_foreign_keys_are_enforced) ... ok
+test_money_uses_integer_ngwee (test_database.DatabaseFoundationTests.test_money_uses_integer_ngwee) ... ok
+test_transaction_rolls_back_all_changes (test_database.DatabaseFoundationTests.test_transaction_rolls_back_all_changes) ... ok
+test_add_fish_route (test_inventory.FishCatalogueRouteTests.test_add_fish_route) ... ok
+test_duplicate_route_returns_validation_message (test_inventory.FishCatalogueRouteTests.test_duplicate_route_returns_validation_message) ... ok
+test_edit_and_deactivate_routes (test_inventory.FishCatalogueRouteTests.test_edit_and_deactivate_routes) ... ok
+test_inventory_page_displays_empty_state (test_inventory.FishCatalogueRouteTests.test_inventory_page_displays_empty_state) ... ok
+test_create_fish_persists_normalized_values (test_inventory.FishCatalogueTests.test_create_fish_persists_normalized_values) ... ok
+test_description_over_limit_is_rejected (test_inventory.FishCatalogueTests.test_description_over_limit_is_rejected) ... ok
+test_duplicate_fish_name_is_rejected_case_insensitively (test_inventory.FishCatalogueTests.test_duplicate_fish_name_is_rejected_case_insensitively) ... ok
+test_empty_or_missing_fish_fields_are_rejected (test_inventory.FishCatalogueTests.test_empty_or_missing_fish_fields_are_rejected) ... ok
+test_search_fish_matches_name_and_description (test_inventory.FishCatalogueTests.test_search_fish_matches_name_and_description) ... ok
+test_update_and_deactivate_fish (test_inventory.FishCatalogueTests.test_update_and_deactivate_fish) ... ok
+test_update_fish_rejects_duplicate_name (test_inventory.FishCatalogueTests.test_update_fish_rejects_duplicate_name) ... ok
+test_batch_search_and_status_filters (test_inventory.InventoryBatchTests.test_batch_search_and_status_filters) ... ok
+test_delivery_creates_batch_and_receipt_movement_atomically (test_inventory.InventoryBatchTests.test_delivery_creates_batch_and_receipt_movement_atomically) ... ok
+test_failed_movement_insert_rolls_back_batch (test_inventory.InventoryBatchTests.test_failed_movement_insert_rolls_back_batch) ... ok
+test_fefo_excludes_expired_and_depleted_batches (test_inventory.InventoryBatchTests.test_fefo_excludes_expired_and_depleted_batches) ... ok
+test_freshness_classification_boundaries (test_inventory.InventoryBatchTests.test_freshness_classification_boundaries) ... ok
+test_invalid_quantity_cost_and_dates_are_rejected (test_inventory.InventoryBatchTests.test_invalid_quantity_cost_and_dates_are_rejected) ... ok
+test_inventory_summary_uses_usable_quantity_and_threshold (test_inventory.InventoryBatchTests.test_inventory_summary_uses_usable_quantity_and_threshold) ... ok
+test_dashboard_shows_low_stock_and_status_filter (test_inventory.InventoryDashboardRouteTests.test_dashboard_shows_low_stock_and_status_filter) ... ok
+test_delivery_route_and_dashboard_batch_history (test_inventory.InventoryDashboardRouteTests.test_delivery_route_and_dashboard_batch_history) ... ok
+test_invalid_delivery_is_rejected_without_batch (test_inventory.InventoryDashboardRouteTests.test_invalid_delivery_is_rejected_without_batch) ... ok
+test_additive_migration_preserves_existing_fish_data (test_inventory.InventoryMigrationTests.test_additive_migration_preserves_existing_fish_data) ... ok
+test_customer_create_update_search_and_history (test_operations.CustomerManagementTests.test_customer_create_update_search_and_history) ... ok
+test_customer_name_is_required_and_length_is_checked (test_operations.CustomerManagementTests.test_customer_name_is_required_and_length_is_checked) ... ok
+test_cancel_order_route (test_operations.OperationsRouteTests.test_cancel_order_route) ... ok
+test_customer_create_and_order_workflow_routes (test_operations.OperationsRouteTests.test_customer_create_and_order_workflow_routes) ... ok
+test_customer_edit_and_profile_routes (test_operations.OperationsRouteTests.test_customer_edit_and_profile_routes) ... ok
+test_menu_and_customer_preferences_pages_render (test_operations.OperationsRouteTests.test_menu_and_customer_preferences_pages_render) ... ok
+test_menu_creation_and_order_payment_routes (test_operations.OperationsRouteTests.test_menu_creation_and_order_payment_routes) ... ok
+test_order_detail_and_completion_actions_render (test_operations.OperationsRouteTests.test_order_detail_and_completion_actions_render) ... ok
+test_cancel_pending_order_does_not_deduct_stock (test_operations.OrderWorkflowTests.test_cancel_pending_order_does_not_deduct_stock) ... ok
+test_completion_consumes_earliest_expiring_stock (test_operations.OrderWorkflowTests.test_completion_consumes_earliest_expiring_stock) ... ok
+test_failed_completion_rolls_back_order_stock_and_movements (test_operations.OrderWorkflowTests.test_failed_completion_rolls_back_order_stock_and_movements) ... ok
+test_insufficient_usable_stock_rejects_order_without_saving (test_operations.OrderWorkflowTests.test_insufficient_usable_stock_rejects_order_without_saving) ... ok
+test_order_totals_and_pending_state (test_operations.OrderWorkflowTests.test_order_totals_and_pending_state) ... ok
+test_paid_state_requires_completed_order (test_operations.OrderWorkflowTests.test_paid_state_requires_completed_order) ... ok
+test_repeated_completion_does_not_deduct_stock_twice (test_operations.OrderWorkflowTests.test_repeated_completion_does_not_deduct_stock_twice) ... ok
+test_preferences_use_completed_purchase_history_only (test_operations.PreferenceTests.test_preferences_use_completed_purchase_history_only) ... ok
+test_arctic_modern_tokens_are_available (test_ui_shell.UIShellTests.test_arctic_modern_tokens_are_available) ... ok
+test_navigation_contains_all_required_modules (test_ui_shell.UIShellTests.test_navigation_contains_all_required_modules) ... ok
+test_all_eight_routes_render (test_web.WebFoundationTests.test_all_eight_routes_render) ... ok
+test_application_factory_creates_app (test_web.WebFoundationTests.test_application_factory_creates_app) ... ok
+test_custom_404_page_is_rendered (test_web.WebFoundationTests.test_custom_404_page_is_rendered) ... ok
+test_dashboard_template_renders (test_web.WebFoundationTests.test_dashboard_template_renders) ... ok
+test_database_path_is_absolute_and_existing (test_web.WebFoundationTests.test_database_path_is_absolute_and_existing) ... ok
+test_missing_database_reports_error (test_web.WebFoundationTests.test_missing_database_reports_error) ... ok
+test_navigation_active_page_is_rendered (test_web.WebFoundationTests.test_navigation_active_page_is_rendered) ... ok
+test_placeholder_template_renders (test_web.WebFoundationTests.test_placeholder_template_renders) ... ok
+test_read_only_connection_is_query_only (test_web.WebFoundationTests.test_read_only_connection_is_query_only) ... ok
+
+----------------------------------------------------------------------
+Ran 53 tests in 1.711s
+
+OK

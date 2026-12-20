@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Orders - PenguEats{% endblock %}
+
+{% block content %}
+<section class="page">
+    <div class="page-header">
+        <div><p class="page-kicker">Restaurant operations</p><h1>Orders</h1><p>Create customer orders and track completion and payment.</p></div>
+        <a class="button button-secondary" href="{{ url_for('orders.dishes') }}">Manage menu dishes</a>
+    </div>
+    {% if error %}<div class="alert-error" role="alert">{{ error }}</div>{% endif %}
+
+    <section class="panel order-create-panel">
+        <div class="panel-header"><div><p class="panel-kicker">New customer order</p><h2>Create order</h2></div><span class="helper-note">Prices are stored in integer ngwee</span></div>
+        {% if customers and dishes %}
+        <form method="post" action="{{ url_for('orders.add_order') }}" class="form-grid">
+            <div class="form-field"><label for="order-customer">Customer</label><select id="order-customer" name="customer_id" required><option value="">Select registered customer</option>{% for customer in customers %}<option value="{{ customer.id }}">{{ customer.name }}</option>{% endfor %}</select></div>
+            <div class="order-items-heading"><span>Menu item</span><span>Quantity</span><span></span></div>
+            <div id="order-item-rows" class="order-item-rows">
+                <div class="order-item-row">
+                    <select name="recipe_id" aria-label="Menu dish"><option value="">Select a dish</option>{% for dish in dishes %}<option value="{{ dish.id }}">{{ dish.name }} · {{ dish.selling_price_minor|zmw }}</option>{% endfor %}</select>
+                    <input type="number" name="quantity" min="1" step="1" value="1" aria-label="Quantity">
+                    <button class="icon-action remove-order-item" type="button" aria-label="Remove item" title="Remove item">&times;</button>
+                </div>
+            </div>
+            <button class="button button-secondary add-row-button" id="add-order-item" type="button">+ Add another dish</button>
+            <template id="order-item-template"><div class="order-item-row"><select name="recipe_id" aria-label="Menu dish"><option value="">Select a dish</option>{% for dish in dishes %}<option value="{{ dish.id }}">{{ dish.name }} · {{ dish.selling_price_minor|zmw }}</option>{% endfor %}</select><input type="number" name="quantity" min="1" step="1" value="1" aria-label="Quantity"><button class="icon-action remove-order-item" type="button" aria-label="Remove item" title="Remove item">&times;</button></div></template>
+            <div class="form-actions"><button class="button button-primary" type="submit">Save pending order</button></div>
+        </form>
+        {% elif not customers %}
+        <div class="inline-empty">Add a customer before creating an order. <a href="{{ url_for('customers.customers') }}">Open customers</a></div>
+        {% else %}
+        <div class="inline-empty">Add a fish-based menu dish before creating an order. <a href="{{ url_for('orders.dishes') }}">Set up menu dishes</a></div>
+        {% endif %}
+    </section>
+
+    <section class="panel operations-table-panel order-history-panel">
+        <div class="panel-header"><div><p class="panel-kicker">Customer transactions</p><h2>Order history</h2></div><span class="count-label">{{ orders|length }} shown</span></div>
+        <form method="get" class="order-filters">
+            <label class="search-field"><span class="visually-hidden">Search customer or order number</span><input name="q" value="{{ search_text }}" placeholder="Customer or order number"></label>
+            <label><span class="visually-hidden">Filter order status</span><select name="status"><option value="all" {% if status == 'all' %}selected{% endif %}>All statuses</option><option value="pending" {% if status == 'pending' %}selected{% endif %}>Pending</option><option value="completed" {% if status == 'completed' %}selected{% endif %}>Completed</option><option value="cancelled" {% if status == 'cancelled' %}selected{% endif %}>Cancelled</option></select></label>
+            <label><span class="visually-hidden">Filter payment state</span><select name="payment"><option value="all" {% if payment == 'all' %}selected{% endif %}>All payments</option><option value="paid" {% if payment == 'paid' %}selected{% endif %}>Paid</option><option value="unpaid" {% if payment == 'unpaid' %}selected{% endif %}>Unpaid</option></select></label>
+            <button class="button button-secondary" type="submit">Filter</button>
+        </form>
+        <div class="table-wrap"><table>
+            <thead><tr><th>Order</th><th>Customer</th><th>Created</th><th>Status</th><th>Payment</th><th>Total</th><th>Details</th></tr></thead>
+            <tbody>
+                {% for order in orders %}
+                <tr><td>#{{ order.id }}</td><td>{{ order.customer_name }}</td><td>{{ order.created_at|localdatetime }}</td>
+                    <td><span class="status-pill status-{{ 'pending' if order.status == 'draft' else order.status }}">{{ 'Pending' if order.status == 'draft' else order.status|title }}</span></td>
+                    <td><span class="status-pill {{ 'status-paid' if order.is_paid else 'status-unpaid' }}">{{ 'Paid' if order.is_paid else 'Unpaid' }}</span></td>
+                    <td>{{ order.total_minor|zmw }}</td><td><a class="action-link" href="{{ url_for('orders.order_detail', order_id=order.id) }}">View</a></td></tr>
+                {% else %}<tr><td colspan="7"><div class="table-empty">No orders match these filters.</div></td></tr>{% endfor %}
+            </tbody>
+        </table></div>
+    </section>
+</section>
+{% endblock %}

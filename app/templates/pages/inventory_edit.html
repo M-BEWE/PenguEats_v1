@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Edit fish - PenguEats{% endblock %}
+
+{% block content %}
+<section class="page">
+    <div class="page-header">
+        <div>
+            <p class="page-kicker">Inventory</p>
+            <h1>Edit fish</h1>
+            <p>Update catalogue information without removing existing stock history.</p>
+        </div>
+    </div>
+
+    {% if error %}
+    <div class="alert-error" role="alert">{{ error }}</div>
+    {% endif %}
+
+    <section class="panel inventory-form">
+        <div class="panel-header">
+            <div>
+                <p class="panel-kicker">Fish details</p>
+                <h2>{{ fish_record.name }}</h2>
+            </div>
+        </div>
+        <form method="post" class="form-grid">
+            <div class="form-field">
+                <label for="fish-name">Fish name</label>
+                <input id="fish-name" name="name" required maxlength="100" value="{{ fish_record.name }}">
+            </div>
+            <div class="form-field">
+                <label for="fish-description">Description</label>
+                <textarea id="fish-description" name="description" maxlength="500">{{ fish_record.description or '' }}</textarea>
+            </div>
+            <div class="form-field">
+                <label for="fish-unit">Unit of measurement</label>
+                <input id="fish-unit" name="default_unit" required maxlength="30" value="{{ fish_record.default_unit }}">
+            </div>
+            <div class="form-field">
+                <label for="fish-threshold">Low-stock warning threshold</label>
+                <input id="fish-threshold" name="low_stock_threshold" type="number" min="0" step="1" value="{{ fish_record.low_stock_threshold }}" required>
+            </div>
+            <div class="form-actions">
+                <a class="button button-secondary" href="{{ url_for('inventory.inventory') }}">Cancel</a>
+                <button class="button button-primary" type="submit">Save changes</button>
+            </div>
+        </form>
+    </section>
+</section>
+{% endblock %}

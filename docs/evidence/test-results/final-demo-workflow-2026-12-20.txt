@@ -1,0 +1,39 @@
+Recorded: 2026-12-20T16:47:45+02:00
+Command: .venv/bin/python - <<E2E (temporary SQLite workflow)
+PASS: fish and dated stock deliveries recorded
+PASS: customer registration works
+PASS: customer required-field validation
+PASS: fish-based menu dish created
+PASS: invalid order quantity rejected
+PASS: insufficient usable stock rejected before order creation
+PASS: multi-item order total stored as integer ngwee and starts pending
+PASS: order completion records actual integer-ngwee batch cost
+PASS: duplicate completion is blocked
+PASS: completed order can be marked paid
+PASS: FEFO consumed earliest unexpired batch first and left expired stock untouched
+PASS: per-batch consumption cost audit rows are correct
+PASS: stock movements record exact negative quantities and unit costs
+PASS: induced completion failure raises database error
+PASS: failed completion rolls back stock, consumption and order status
+PASS: finance recognizes only completed paid order revenue
+PASS: finance COGS is restricted to recognized paid sales
+PASS: customer favourites derive from completed purchases
+PASS: favourite fish derives from actual batch consumption
+PASS: available purchase-history recommendation is generated
+PASS: dashboard sales match paid finance summary
+PASS: dashboard completed-order metric matches completed orders
+PASS: Flask navigation route renders: /
+PASS: Flask navigation route renders: /dashboard
+PASS: Flask navigation route renders: /inventory
+PASS: Flask navigation route renders: /customers
+PASS: Flask navigation route renders: /orders
+PASS: Flask navigation route renders: /orders/dishes
+PASS: Flask navigation route renders: /preferences?customer_id=1
+PASS: Flask navigation route renders: /finance?period=all
+PASS: Flask navigation route renders: /recipes
+PASS: Flask navigation route renders: /reports
+PASS: Flask navigation route renders: /orders/1
+PASS: Flask navigation route renders: /customers/1
+PASS: temporary workflow database integrity and foreign keys are clean
+E2E_RESULT=PASS
+DATABASE=temporary SQLite only; production database was not opened for writes

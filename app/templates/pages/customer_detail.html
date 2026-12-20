@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}{{ customer.name }} - PenguEats{% endblock %}
+
+{% block content %}
+<section class="page">
+    <div class="page-header">
+        <div><p class="page-kicker">Customer profile</p><h1>{{ customer.name }}</h1><p>{{ customer.contact or "No additional details recorded" }}</p></div>
+        <a class="button button-secondary" href="{{ url_for('customers.edit_customer', customer_id=customer.id) }}">Edit details</a>
+    </div>
+    <section class="panel operations-table-panel">
+        <div class="panel-header"><div><p class="panel-kicker">Customer record</p><h2>Order history</h2></div></div>
+        <div class="table-wrap"><table>
+            <thead><tr><th>Order</th><th>Date</th><th>Status</th><th>Payment</th><th>Total</th><th>Details</th></tr></thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td>#{{ order.id }}</td><td>{{ order.created_at|localdatetime }}</td>
+                    <td><span class="status-pill status-{{ 'pending' if order.status == 'draft' else order.status }}">{{ 'Pending' if order.status == 'draft' else order.status|title }}</span></td>
+                    <td><span class="status-pill {{ 'status-paid' if order.is_paid else 'status-unpaid' }}">{{ 'Paid' if order.is_paid else 'Unpaid' }}</span></td>
+                    <td>{{ order.total_minor|zmw }}</td><td><a class="action-link" href="{{ url_for('orders.order_detail', order_id=order.id) }}">View order</a></td>
+                </tr>
+                {% else %}<tr><td colspan="6"><div class="table-empty">No orders have been recorded for this customer.</div></td></tr>{% endfor %}
+            </tbody>
+        </table></div>
+    </section>
+</section>
+{% endblock %}

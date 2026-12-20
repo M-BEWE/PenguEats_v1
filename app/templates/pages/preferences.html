@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Customer preferences - PenguEats{% endblock %}
+
+{% block content %}
+<section class="page">
+    <div class="page-header"><div><p class="page-kicker">Customer insights</p><h1>Preferences</h1><p>Transparent suggestions calculated from completed purchase history.</p></div></div>
+    <section class="panel preference-selector">
+        <form method="get" class="filter-form">
+            <label for="preference-customer">Choose customer</label>
+            <select id="preference-customer" name="customer_id" required>
+                <option value="">Select a customer</option>
+                {% for customer in customers %}<option value="{{ customer.id }}" {% if selected_customer_id == customer.id %}selected{% endif %}>{{ customer.name }}</option>{% endfor %}
+            </select>
+            <button class="button button-primary" type="submit">View preferences</button>
+        </form>
+    </section>
+
+    {% if preferences %}
+    <div class="preference-grid">
+        <section class="panel preference-panel">
+            <div class="panel-header"><div><p class="panel-kicker">Purchase pattern</p><h2>Favourite dishes</h2></div></div>
+            <div class="preference-list">
+                {% for dish in preferences.favourite_dishes %}
+                <div class="preference-row"><strong>{{ dish.name }}</strong><span>{{ dish.quantity_ordered }} ordered across {{ dish.completed_orders }} completed order(s)</span></div>
+                {% else %}<div class="empty-state compact-empty"><h3>No completed orders yet</h3><p>Favourite dishes appear after this customer has a completed order.</p></div>{% endfor %}
+            </div>
+        </section>
+        <section class="panel preference-panel">
+            <div class="panel-header"><div><p class="panel-kicker">Ingredient pattern</p><h2>Favourite fish</h2></div></div>
+            <div class="preference-list">
+                {% for fish in preferences.favourite_fish %}
+                <div class="preference-row"><strong>{{ fish.name }}</strong><span>{{ fish.quantity_consumed }} {{ fish.unit }} used in completed orders</span></div>
+                {% else %}<div class="empty-state compact-empty"><h3>No fish history yet</h3><p>Consumed fish is derived from completed orders.</p></div>{% endfor %}
+            </div>
+        </section>
+    </div>
+    <div class="preference-grid">
+        <section class="panel preference-panel">
+            <div class="panel-header"><div><p class="panel-kicker">Order history</p><h2>Frequently ordered together</h2></div></div>
+            <div class="preference-list">
+                {% for pair in preferences.frequent_combinations %}
+                <div class="preference-row"><strong>{{ pair.first_dish }} + {{ pair.second_dish }}</strong><span>Ordered together in {{ pair.orders_together }} completed order(s)</span></div>
+                {% else %}<div class="empty-state compact-empty"><h3>No repeated combinations yet</h3><p>Combinations are calculated from dishes in the same completed order.</p></div>{% endfor %}
+            </div>
+        </section>
+        <section class="panel preference-panel">
+            <div class="panel-header"><div><p class="panel-kicker">Recent activity</p><h2>Recent completed orders</h2></div></div>
+            <div class="preference-list">
+                {% for order in preferences.recent_orders %}
+                <div class="preference-row"><strong>Order #{{ order.id }}</strong><span>{{ order.completed_at|localdatetime }} · {{ order.dishes }}</span></div>
+                {% else %}<div class="empty-state compact-empty"><h3>No recent completed orders</h3><p>Recent patterns appear after orders are completed.</p></div>{% endfor %}
+            </div>
+        </section>
+    </div>
+    <section class="recommendation-panel">
+        <div><p class="panel-kicker">Rule-based suggestion for {{ preferences.customer.name }}</p>
+            {% if preferences.recommendation %}
+            <h2>{{ preferences.recommendation.dish_name }}</h2><p>{{ preferences.recommendation.reason }}</p>
+            {% else %}<h2>No suggestion yet</h2><p>Complete an order for this customer to build a purchase-history-based suggestion.</p>{% endif %}
+        </div>
+        <span class="recommendation-mark" aria-hidden="true">Based on order history</span>
+    </section>
+    {% elif selected_customer_id %}
+    <div class="alert-error" role="status">That customer could not be found.</div>
+    {% else %}
+    <section class="panel"><div class="empty-state"><div class="empty-icon" aria-hidden="true">History</div><h2>Select a customer</h2><p>Suggestions are based only on actual completed purchases. No AI or machine learning is used.</p></div></section>
+    {% endif %}
+</section>
+{% endblock %}
